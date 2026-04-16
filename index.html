@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Калькулятор будущей пенсии</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background:
+          radial-gradient(circle at top left, #dbeafe, transparent 35%),
+          linear-gradient(135deg, #f8fafc, #eef2ff 55%, #f5f3ff);
+        color: #0f172a;
+        padding: 24px;
+      }
+
+      .app {
+        max-width: 760px;
+        margin: 0 auto;
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        border-radius: 24px;
+        box-shadow: 0 18px 50px rgba(15, 23, 42, 0.12);
+        overflow: hidden;
+      }
+
+      .hero {
+        padding: 28px 24px 18px;
+        background: linear-gradient(135deg, #312e81, #4f46e5, #7c3aed);
+        color: #fff;
+      }
+
+      .hero h1 {
+        margin: 0 0 8px;
+        font-size: 30px;
+        line-height: 1.15;
+      }
+
+      .hero p {
+        margin: 0;
+        color: rgba(255, 255, 255, 0.88);
+        font-size: 15px;
+        line-height: 1.5;
+      }
+
+      .content {
+        padding: 24px;
+        display: grid;
+        gap: 20px;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .field {
+        display: grid;
+        gap: 8px;
+      }
+
+      .field label {
+        font-size: 14px;
+        font-weight: 600;
+        color: #334155;
+      }
+
+      .field input,
+      .field select {
+        width: 100%;
+        border: 1px solid #cbd5e1;
+        border-radius: 14px;
+        padding: 14px 16px;
+        font-size: 16px;
+        background: #fff;
+        color: #0f172a;
+        outline: none;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+
+      .field input:focus,
+      .field select:focus {
+        border-color: #6366f1;
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.14);
+      }
+
+      .actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      button {
+        border: none;
+        border-radius: 14px;
+        padding: 14px 18px;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: transform 0.08s ease, filter 0.15s ease;
+      }
+
+      button:hover {
+        filter: brightness(1.02);
+      }
+
+      button:active {
+        transform: scale(0.98);
+      }
+
+      .primary {
+        background: linear-gradient(135deg, #4f46e5, #7c3aed);
+        color: #fff;
+        flex: 1 1 240px;
+      }
+
+      .secondary {
+        background: #e2e8f0;
+        color: #0f172a;
+        flex: 0 0 auto;
+      }
+
+      .error {
+        color: #b91c1c;
+        font-size: 14px;
+        min-height: 20px;
+      }
+
+      .result {
+        border-radius: 18px;
+        background: linear-gradient(135deg, #eff6ff, #f5f3ff);
+        border: 1px solid #dbeafe;
+        padding: 20px;
+        display: none;
+      }
+
+      .result.show {
+        display: block;
+      }
+
+      .result h2 {
+        margin: 0 0 10px;
+        font-size: 22px;
+      }
+
+      .amount {
+        font-size: 38px;
+        font-weight: 800;
+        color: #312e81;
+        margin: 0 0 14px;
+      }
+
+      .result p {
+        margin: 8px 0;
+        line-height: 1.5;
+        color: #334155;
+      }
+
+      .note {
+        background: #fff7ed;
+        border: 1px solid #fdba74;
+        color: #9a3412;
+        border-radius: 14px;
+        padding: 14px 16px;
+        font-size: 14px;
+        line-height: 1.45;
+      }
+
+      .footer {
+        color: #64748b;
+        font-size: 13px;
+        line-height: 1.45;
+      }
+
+      @media (max-width: 700px) {
+        body {
+          padding: 12px;
+        }
+
+        .hero h1 {
+          font-size: 24px;
+        }
+
+        .grid {
+          grid-template-columns: 1fr;
+        }
+
+        .amount {
+          font-size: 32px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <section class="hero">
+        <h1>Калькулятор будущей пенсии</h1>
+        <p>
+          Примерная оценка страховой пенсии по 4 параметрам. Подходит для быстрого
+          ориентировочного расчета для подписчиков.
+        </p>
+      </section>
+
+      <section class="content">
+        <div class="grid">
+          <div class="field">
+            <label for="gender">Пол</label>
+            <select id="gender">
+              <option value="m">Мужской</option>
+              <option value="f">Женский</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="age">Возраст сейчас</label>
+            <input id="age" type="number" min="18" max="90" placeholder="Например, 35" />
+          </div>
+
+          <div class="field">
+            <label for="stazh">Официальный стаж, лет</label>
+            <input id="stazh" type="number" min="0" max="60" placeholder="Например, 12" />
+          </div>
+
+          <div class="field">
+            <label for="salary">Средняя зарплата до налогов, ₽/мес</label>
+            <input
+              id="salary"
+              type="number"
+              min="10000"
+              max="1000000"
+              placeholder="Например, 80000"
+            />
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="primary" id="calculateBtn">Рассчитать пенсию</button>
+          <button class="secondary" id="resetBtn" type="button">Сбросить</button>
+        </div>
+
+        <div class="error" id="errorText"></div>
+
+        <section class="result" id="resultCard">
+          <h2>Ориентировочный результат</h2>
+          <div class="amount" id="resultAmount">0 ₽/мес</div>
+          <p id="resultSummary"></p>
+          <p id="resultDetails"></p>
+          <div class="note">
+            Это не официальный расчет СФР, а упрощенная оценка для быстрого понимания
+            порядка суммы. Реальный размер пенсии зависит от пенсионных баллов,
+            индексации, льгот, стажа, региона и других факторов.
+          </div>
+        </section>
+
+        <div class="footer">
+          Формула упрощенная: учитывается только страховая пенсия по старости, без
+          накопительной части и без индивидуальных льгот.
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const genderEl = document.getElementById("gender");
+      const ageEl = document.getElementById("age");
+      const stazhEl = document.getElementById("stazh");
+      const salaryEl = document.getElementById("salary");
+      const calculateBtn = document.getElementById("calculateBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      const errorTextEl = document.getElementById("errorText");
+      const resultCardEl = document.getElementById("resultCard");
+      const resultAmountEl = document.getElementById("resultAmount");
+      const resultSummaryEl = document.getElementById("resultSummary");
+      const resultDetailsEl = document.getElementById("resultDetails");
+
+      function formatMoney(value) {
+        return `${Math.round(value).toLocaleString("ru-RU")} ₽/мес`;
+      }
+
+      function readNumber(input) {
+        const value = Number(String(input.value).replace(",", "."));
+        return Number.isFinite(value) ? value : NaN;
+      }
+
+      function calculatePension({ gender, age, stazh, salary }) {
+        const retirementAge = gender === "m" ? 65 : 60;
+        const yearsToPension = Math.max(retirementAge - age, 0);
+        const futureStazh = Math.min(stazh + yearsToPension, 40);
+        const stazhFactor = Math.min(futureStazh / 40, 1);
+        const baseReplacementRate = 0.35;
+        const pension = Math.round((salary * baseReplacementRate * stazhFactor) / 100) * 100;
+
+        return {
+          retirementAge,
+          yearsToPension,
+          futureStazh,
+          pension,
+        };
+      }
+
+      function validate(age, stazh, salary) {
+        if (!Number.isFinite(age) || age < 18 || age > 90) {
+          return "Укажи возраст числом от 18 до 90.";
+        }
+
+        if (!Number.isFinite(stazh) || stazh < 0 || stazh > 60) {
+          return "Укажи официальный стаж числом от 0 до 60.";
+        }
+
+        if (!Number.isFinite(salary) || salary < 10000 || salary > 1000000) {
+          return "Укажи зарплату числом от 10 000 до 1 000 000 ₽.";
+        }
+
+        return "";
+      }
+
+      function showResult() {
+        const gender = genderEl.value;
+        const age = readNumber(ageEl);
+        const stazh = readNumber(stazhEl);
+        const salary = readNumber(salaryEl);
+
+        const error = validate(age, stazh, salary);
+        errorTextEl.textContent = error;
+
+        if (error) {
+          resultCardEl.classList.remove("show");
+          return;
+        }
+
+        const result = calculatePension({ gender, age, stazh, salary });
+
+        resultAmountEl.textContent = formatMoney(result.pension);
+        resultSummaryEl.textContent =
+          `При текущих вводных ориентировочная страховая пенсия может составить около ${formatMoney(result.pension)}.`;
+        resultDetailsEl.textContent =
+          `Возраст выхода на пенсию в модели: ${result.retirementAge} лет. ` +
+          `До пенсии осталось примерно ${result.yearsToPension} лет. ` +
+          `Ожидаемый стаж к пенсии: около ${result.futureStazh} лет.`;
+
+        resultCardEl.classList.add("show");
+      }
+
+      function resetForm() {
+        genderEl.value = "m";
+        ageEl.value = "";
+        stazhEl.value = "";
+        salaryEl.value = "";
+        errorTextEl.textContent = "";
+        resultCardEl.classList.remove("show");
+      }
+
+      calculateBtn.addEventListener("click", showResult);
+      resetBtn.addEventListener("click", resetForm);
+    </script>
+  </body>
+</html>
